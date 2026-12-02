@@ -20,3 +20,6 @@ keystore.properties
 prompt.md
 cleanup.md
 design.md
+
+# Release signing key - never commit
+secrets/

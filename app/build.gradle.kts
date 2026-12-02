@@ -1,8 +1,16 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+}
+
+// Release signing comes from git-ignored keystore.properties (local) or CI secrets. When it is
+// absent, release builds fall back to the committed debug key so local builds still work.
+val keystoreProps = Properties().apply {
+    rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
 }
 
 android {
@@ -28,6 +36,14 @@ android {
     }
 
     signingConfigs {
+        create("release") {
+            if (keystoreProps.isNotEmpty()) {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
         getByName("debug") {
             // Committed keystore (not the AGP-generated one) so every build — local or CI —
             // signs with the same key. Without this, a fresh CI runner would auto-generate a
@@ -45,11 +61,11 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            // Same committed keystore as the debug signingConfig above — this is the variant CI
-            // and local builds actually ship (see build-apk.yml), so it needs the same pinned key
-            // for update checkers (Obtainium) and Android itself to accept it as an in-place
-            // update rather than a signature conflict.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (keystoreProps.isNotEmpty()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
