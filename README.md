@@ -59,8 +59,9 @@ accessibility service when Android asks. OwnApps can't enable it for you.
 Requires JDK 17 and the Android SDK.
 
 ```sh
-./gradlew assembleRelease
+./gradlew assembleDebug
 ```
 
-The release APK is in `app/build/outputs/apk/release/app-release.apk`. Install it with
-`adb install app/build/outputs/apk/release/app-release.apk`.
+The APK is at `app/build/outputs/apk/debug/app-debug.apk`. Install it with
+`adb install app/build/outputs/apk/debug/app-debug.apk`.
+
