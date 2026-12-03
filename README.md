@@ -65,3 +65,7 @@ Requires JDK 17 and the Android SDK.
 The APK is at `app/build/outputs/apk/debug/app-debug.apk`. Install it with
 `adb install app/build/outputs/apk/debug/app-debug.apk`.
 
+
+## License
+
+MIT. See [LICENSE](LICENSE).
